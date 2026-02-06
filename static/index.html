@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentinel IDS | Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0b10;
+            --card-bg: #11141d;
+            --accent: #00f2ff;
+            --danger: #ff3e3e;
+            --text: #e0e6ed;
+            --muted: #8492a6;
+            --border: #1e2533;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .pulse {
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 0 rgba(0, 242, 255, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(0, 242, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0);
+            }
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text);
+        }
+
+        .status-badge {
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--accent);
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(0, 242, 255, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            height: clamp(400px, 60vh, 800px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            color: var(--muted);
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .threat-tag {
+            background: rgba(255, 62, 62, 0.1);
+            color: var(--danger);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .ip-list {
+            list-style: none;
+            overflow-y: auto;
+        }
+
+        .ip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ip-address {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--danger);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-area">
+                <div class="pulse"></div>
+                <h1>LOGSCAN <span style="color: var(--accent)">IPS</span></h1>
+            </div>
+            <div class="status-badge" id="system-status">SYSTEM ACTIVE</div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Threats Detected</span>
+                <span class="stat-value" id="threat-count">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Currently Blocked IPs</span>
+                <span class="stat-value" id="blocked-count" style="color: var(--danger)">0</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Monitoring Status</span>
+                <span class="stat-value" style="font-size: 1.5rem; color: var(--accent)">REAL-TIME</span>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Live Threat Feed</span>
+                </div>
+                <div class="table-container">
+                    <table id="alerts-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>IP Address</th>
+                                <th>Threat Type</th>
+                                <th>Payload</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alerts-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                    <div id="alerts-empty" class="empty-state" style="display:none;">
+                        No threats detected yet.
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Active Blacklist</span>
+                </div>
+                <div class="table-container">
+                    <div id="blocked-list" class="ip-list">
+                        <!-- IPs injected by JS -->
+                    </div>
+                    <div id="blocked-empty" class="empty-state" style="display:none;">
+                        Clean sheet. No blocked IPs.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function escapeHTML(str) {
+            if (!str) return "";
+            return str.replace(/[&<>"']/g, function (m) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                }[m];
+            });
+        }
+
+        async function updateDashboard() {
+            try {
+                // Fetch Stats
+                const statsRes = await fetch('/api/stats');
+                const stats = await statsRes.json();
+                document.getElementById('threat-count').innerText = stats.total_alerts;
+                document.getElementById('blocked-count').innerText = stats.total_blocked;
+
+                // Fetch Alerts
+                const alertsRes = await fetch('/api/alerts');
+                const alerts = await alertsRes.json();
+                const alertsBody = document.getElementById('alerts-body');
+                const alertsEmpty = document.getElementById('alerts-empty');
+
+                if (alerts.length === 0) {
+                    alertsBody.innerHTML = '';
+                    alertsEmpty.style.display = 'flex';
+                } else {
+                    alertsEmpty.style.display = 'none';
+                    // Reverse to show newest first, then escape all values
+                    const reversedAlerts = [...alerts].reverse();
+                    alertsBody.innerHTML = reversedAlerts.map(alert => {
+                        const escapedRequest = escapeHTML(alert.Request);
+                        const displayRequest = escapedRequest.length > 40 ?
+                            escapedRequest.substring(0, 40) + '...' : escapedRequest;
+
+                        return `
+                            <tr>
+                                <td><span style="color: var(--muted)">${escapeHTML(alert.Timestamp)}</span></td>
+                                <td><strong>${escapeHTML(alert['IP Address'])}</strong></td>
+                                <td><span class="threat-tag">${escapeHTML(alert.Threat)}</span></td>
+                                <td title="${escapedRequest}">${displayRequest}</td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                // Fetch Blocked IPs
+                const blockedRes = await fetch('/api/blocked');
+                const blocked = await blockedRes.json();
+                const blockedList = document.getElementById('blocked-list');
+                const blockedEmpty = document.getElementById('blocked-empty');
+
+                if (blocked.length === 0) {
+                    blockedList.innerHTML = '';
+                    blockedEmpty.style.display = 'flex';
+                } else {
+                    blockedEmpty.style.display = 'none';
+                    blockedList.innerHTML = blocked.map(ip => `
+                        <div class="ip-item">
+                            <span class="ip-address">${escapeHTML(ip)}</span>
+                            <span class="threat-tag" style="background: rgba(255,255,255,0.05); color: var(--muted)">BANNED</span>
+                        </div>
+                    `).join('');
+                }
+
+            } catch (err) {
+                console.error("Dashboard update failed:", err);
+                document.getElementById('system-status').innerText = 'CONNECTION ERROR';
+                document.getElementById('system-status').style.color = 'var(--danger)';
+            }
+        }
+
+        // Initial update and then every 2 seconds
+        updateDashboard();
+        setInterval(updateDashboard, 2000);
+    </script>
+</body>
+
+</html>
